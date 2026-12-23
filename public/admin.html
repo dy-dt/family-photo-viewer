@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo viewer admin</title>
+  <link rel="icon" href="/js/icon.svg">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+  <p id="offline" role="status" hidden>Reconnecting…</p>
+
+  <form id="login" hidden>
+    <h1>Photo viewer admin</h1>
+    <label for="pin">PIN (shown on the laptop when the app starts)</label>
+    <input id="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="6" required>
+    <button type="submit" class="main">Sign in</button>
+    <p id="login-error" role="alert"></p>
+  </form>
+
+  <main id="panel" hidden>
+    <button type="button" id="lock" class="main">Take control</button>
+    <p id="lock-note"></p>
+
+    <section>
+      <h2>On the TV</h2>
+      <div id="current"><img alt="The photo on the TV"></div>
+      <p id="current-name"></p>
+      <div class="row">
+        <button type="button" id="prev">◀ Back</button>
+        <button type="button" id="next">Next ▶</button>
+      </div>
+      <button type="button" id="slideshow">Start slideshow</button>
+      <button type="button" id="hide">Hide this photo</button>
+    </section>
+
+    <section>
+      <h2><label for="speed">Slideshow speed</label></h2>
+      <p id="speed-text"></p>
+      <input id="speed" type="range" min="5" max="60" step="1">
+    </section>
+
+    <section>
+      <h2>Status</h2>
+      <ul id="status">
+        <li id="tv-status"></li>
+        <li id="tablet-status"></li>
+        <li id="count"></li>
+      </ul>
+      <details id="skipped"><summary></summary><ul></ul></details>
+      <div class="row">
+        <button type="button" id="reload-tv">Reload TV</button>
+        <button type="button" id="reload-tablet">Reload tablet</button>
+      </div>
+      <button type="button" id="rescan">Rescan photo folder</button>
+      <p id="scan" role="status"></p>
+    </section>
+
+    <section>
+      <h2>All photos</h2>
+      <div id="all"></div>
+    </section>
+  </main>
+</body>
+</html>

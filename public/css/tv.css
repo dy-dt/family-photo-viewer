@@ -1,0 +1,3 @@
+html, body { height: 100%; margin: 0; overflow: hidden; background: #000; cursor: none; user-select: none; }
+.layer { position: fixed; inset: 0; background: #000; }
+.layer img { position: absolute; display: block; }

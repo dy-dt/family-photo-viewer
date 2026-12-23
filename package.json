@@ -1,0 +1,21 @@
+{
+  "name": "family-photo-viewer",
+  "version": "1.0.0",
+  "description": "Relatives tap photos on a tablet to show them on the TV.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "party": "systemd-inhibit --what=idle:sleep:handle-lid-switch --who=\"Family Photo Viewer\" --why=\"Showing photos on the TV\" node scripts/party.js",
+    "test": "node --test",
+    "test-photos": "node scripts/make-test-photos.js"
+  },
+  "dependencies": {
+    "exifr": "^7.1.3",
+    "sharp": "^0.35.6",
+    "ws": "^8.23.4"
+  }
+}

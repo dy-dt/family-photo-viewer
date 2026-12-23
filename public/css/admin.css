@@ -1,0 +1,46 @@
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  max-width: 640px; margin: 0 auto; padding: 16px;
+  background: #111; color: #fff; font: 18px/1.4 system-ui, sans-serif; -webkit-text-size-adjust: 100%;
+}
+h1 { font-size: 26px; }
+h2 { font-size: 20px; }
+section { margin-top: 28px; display: grid; gap: 12px; }
+button {
+  font: inherit; font-weight: 600; width: 100%; min-height: 52px; padding: 8px;
+  color: #fff; background: #333; border: 2px solid #777; border-radius: 12px; touch-action: manipulation;
+}
+button:active { background: #555; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #6cf; outline-offset: 2px; }
+.main { min-height: 76px; font-size: 24px; background: #ffd400; border-color: #ffd400; color: #000; }
+.main:active { background: #fff0a0; }
+.main.on { background: #fff; border-color: #fff; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#offline { position: sticky; top: 0; z-index: 1; padding: 10px; margin-bottom: 12px; background: #8f1010; text-align: center; border-radius: 8px; }
+#lock-note { margin-top: 8px; text-align: center; }
+
+#login { display: grid; gap: 16px; margin-top: 10vh; }
+#pin { font: inherit; font-size: 32px; letter-spacing: .3em; text-align: center; padding: 12px; width: 100%; border-radius: 12px; border: 2px solid #777; background: #000; color: #fff; }
+#login-error { color: #ffb3b3; min-height: 1.4em; }
+
+#current { height: 220px; background: #000; border-radius: 12px; overflow: hidden; }
+img { opacity: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+img.loaded { opacity: 1; }
+#current-name, .photo p, #skipped li { overflow-wrap: anywhere; }
+#speed { width: 100%; height: 44px; accent-color: #ffd400; }
+#status { list-style: none; padding: 0; display: grid; gap: 6px; }
+.good::before { content: "✓ "; color: #7f7; }
+.bad::before { content: "✗ "; color: #ff9d9d; }
+summary { padding: 8px 0; }
+#skipped ul { padding-left: 20px; }
+
+#all { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.photo { padding: 8px; background: #222; border: 3px solid #222; border-radius: 12px; display: grid; gap: 8px; align-content: start; }
+.photo.on { border-color: #ffd400; }
+.photo.hidden img { filter: grayscale(1) brightness(.4); }
+.photo p { font-size: 14px; }
+.photo .thumb { height: 120px; background: #000; border-radius: 6px; overflow: hidden; }
+.photo .row { gap: 8px; }
+.photo button { min-height: 48px; font-size: 16px; }
+button:disabled { opacity: .35; }

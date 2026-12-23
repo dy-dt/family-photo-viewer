@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Family photos</title>
+  <link rel="icon" href="/js/icon.svg">
+  <link rel="stylesheet" href="/css/remote.css">
+  <script type="module" src="/js/remote.js"></script>
+</head>
+<body>
+  <main id="controls">
+    <section id="left" aria-label="Photos to choose from">
+      <div id="grid"></div>
+      <div id="pages">
+        <button type="button" data-action="earlier">▲ EARLIER PHOTOS</button>
+        <button type="button" data-action="more">MORE PHOTOS ▼</button>
+      </div>
+    </section>
+    <section id="right" aria-label="On the TV">
+      <h1>ON THE TV</h1>
+      <div id="current"><img alt="The photo on the TV" draggable="false"></div>
+      <button type="button" data-action="prev">◀ BACK</button>
+      <button type="button" data-action="next">NEXT ▶</button>
+      <button type="button" data-action="slideshow" id="slideshow">PLAY SLIDESHOW</button>
+    </section>
+  </main>
+  <p id="message" role="status" hidden></p>
+</body>
+</html>
