@@ -36,7 +36,7 @@ function staticFiles() {
 }
 
 export async function createApp({
-  photosDir, dataDir, port, host = null, interfaces = findInterfaces,
+  folders, mainFolder, dataDir, port, host = null, interfaces = findInterfaces,
   clientAllowed = isClientAllowed, clock, log = console,
 }) {
   const pin = loadPin(dataDir);
@@ -52,10 +52,11 @@ export async function createApp({
 
   let sockets;
   const library = new Library({
-    photosDir,
+    folders,
+    mainFolder,
     cacheDir: path.join(dataDir, 'cache'),
     onBadPhoto: (photo) => {
-      log.warn(`Skipped ${photo.relative}: damaged, the picture could not be read.`);
+      log.warn(`Skipped ${photo.name}: damaged, the picture could not be read.`);
       state.setPhotos(library.photos);
     },
   });
@@ -95,6 +96,15 @@ export async function createApp({
       say('The photo folder could not be read, so the old list was kept.');
     }
   }
+  /** Called only by index.js when the host changes the list on this laptop. */
+  async function setFolders(list) {
+    await library.setFolders(list);
+    state.setPhotos(library.photos);
+    sockets.scanText = `The photo folders were changed on the laptop. ${library.photos.length} photos found.`;
+    sockets.sendStatus();
+    library.makeAllSmall();
+  }
+
   sockets = new Sockets({ state, library, auth, rescan });
 
   const files = staticFiles();
@@ -233,7 +243,7 @@ export async function createApp({
   };
 
   return {
-    pin, library, state, sockets, auth,
+    pin, library, state, sockets, auth, setFolders,
     get port() { return boundPort; },
     addresses: () => [...servers.keys()].filter((a) => a !== '127.0.0.1'),
     async start() {

@@ -28,7 +28,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px 
 img { opacity: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 img.loaded { opacity: 1; }
 #current-name, .photo p, #skipped li { overflow-wrap: anywhere; }
-#speed { width: 100%; height: 44px; accent-color: #ffd400; }
+#speed, #per-page { width: 100%; height: 44px; accent-color: #ffd400; }
 #status { list-style: none; padding: 0; display: grid; gap: 6px; }
 .good::before { content: "✓ "; color: #7f7; }
 .bad::before { content: "✗ "; color: #ff9d9d; }

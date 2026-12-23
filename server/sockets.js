@@ -20,6 +20,7 @@ const ADMIN = {
   lock: (m) => isBool(m.on),
   hide: (m) => isId(m.id) && isBool(m.on),
   interval: (m) => Number.isInteger(m.seconds),
+  perPage: (m) => Number.isInteger(m.count),
   rescan: () => true,
   reload: (m) => m.role === 'tv' || m.role === 'remote',
 };
@@ -95,6 +96,7 @@ export class Sockets {
       case 'lock': state.setLocked(message.on); break;
       case 'hide': state.setHidden(message.id, message.on); break;
       case 'interval': ok = state.setInterval(message.seconds); break;
+      case 'perPage': ok = state.setPhotosPerPage(message.count); break;
       case 'rescan': this.rescan(); break;
       case 'reload': this.#broadcast(message.role, { type: 'reload' }); break;
     }
@@ -130,6 +132,7 @@ export class Sockets {
       prev: this.#describe(state.neighbour(-1)),
       mode: state.mode,
       intervalSeconds: state.intervalSeconds,
+      photosPerPage: state.photosPerPage,
       remoteLocked: state.remoteLocked,
       connected: { tv: this.#connected('tv'), remote: this.#connected('remote'), admin: this.#connected('admin') },
     });
@@ -139,7 +142,7 @@ export class Sockets {
     const { state, library } = this;
     const photos = role === 'admin'
       ? library.photos.map((p) => ({
-        ...this.#describe(p.id), name: p.relative, hidden: state.hiddenIds.has(p.id),
+        ...this.#describe(p.id), name: p.name, hidden: state.hiddenIds.has(p.id),
       }))
       : state.visible().map((p) => this.#describe(p.id));
     return { type: 'photos', photos };

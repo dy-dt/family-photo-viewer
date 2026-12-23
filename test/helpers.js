@@ -49,7 +49,7 @@ const quiet = { warn() {}, error() {}, log() {} };
 
 export async function startApp(t, photosDir, options = {}) {
   const dataDir = options.dataDir ?? await tempDir(t);
-  const app = await createApp({ photosDir, dataDir, port: 0, interfaces: () => [], log: quiet, ...options });
+  const app = await createApp({ folders: [photosDir], dataDir, port: 0, interfaces: () => [], log: quiet, ...options });
   await app.start();
   let closed = false;
   app.stop = async () => { if (!closed) { closed = true; await app.close(); } };

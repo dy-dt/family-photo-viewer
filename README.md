@@ -16,7 +16,18 @@ Nothing on the TV changes unless someone presses something.
 
 The app never changes anything in the photo folder.
 
-To use photos from somewhere else: `npm run party -- --photos /path/to/photos`
+### Adding a USB stick or another folder
+
+You can only do this on this laptop, never from the tablet, the admin page or the network.
+
+1. Plug in the USB stick and open it once in Files.
+2. In this folder, run `npm run folders`.
+3. Type the letter beside the stick. For any other folder, drag it into the window and press Enter.
+4. Press Enter alone to finish.
+
+If the app is already running, the new photos appear on the tablet within a few seconds and the TV does not change. To stop using a folder, run the same command and type its number.
+
+Leave the stick plugged in while the app is running. Without it, its photos cannot be shown in full quality. If you plug it back in, press **Rescan photo folder** on the admin page.
 
 ### 2. Open the pages
 
@@ -58,6 +69,8 @@ The PIN stays the same every time. It is also saved in `data/config.json`.
 
 **Take control** on the admin page pauses the tablet. Press **Give back control** when you finish, or the tablet stays paused.
 
+If someone struggles to see the photos on the tablet, move **Photos on each tablet page** on the admin page from 6 down to 4, 2 or 1. The TV does not change, and the choice is remembered.
+
 ## Fixing problems
 
 **The tablet says "Reconnecting, please wait…" or the page will not open**
@@ -79,6 +92,7 @@ The PIN stays the same every time. It is also saved in `data/config.json`.
 1. On the admin page, open the **skipped files** list to see why.
 2. Check whether the photo is hidden. If so, press **Unhide**.
 3. If you have just added it, press **Rescan photo folder**.
+4. If it is on a USB stick, check that the stick is plugged in.
 
 **The laptop went to sleep**
 1. Wake it. The pages reconnect by themselves within about 30 seconds.

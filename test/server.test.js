@@ -111,7 +111,7 @@ test('only admins can send admin commands, and bad messages are harmless', async
   const [first, second] = app.library.photos;
   for (const client of [remote, tv]) {
     for (const m of [
-      { type: 'lock', on: true }, { type: 'hide', id: second.id, on: true }, { type: 'interval', seconds: 20 },
+      { type: 'lock', on: true }, { type: 'hide', id: second.id, on: true }, { type: 'interval', seconds: 20 }, { type: 'perPage', count: 1 },
       { type: 'rescan' }, { type: 'reload', role: 'tv' }, { type: 'constructor' }, { type: '__proto__' },
       { type: 'show', id: '../../etc/passwd' }, { type: 'show', id: { a: 1 } }, { type: 'slideshow', on: 'yes' },
       '{', 'null', '[]', '7', '""', '',
@@ -120,8 +120,8 @@ test('only admins can send admin commands, and bad messages are harmless', async
   tv.send({ type: 'next' });
   await remote.settle();
   await tv.settle();
-  assert.deepEqual([app.state.remoteLocked, app.state.hiddenIds.size, app.state.intervalSeconds, app.state.mode, app.state.currentId],
-    [false, 0, 10, 'manual', first.id]);
+  assert.deepEqual([app.state.photosPerPage, app.state.remoteLocked, app.state.hiddenIds.size, app.state.intervalSeconds, app.state.mode, app.state.currentId],
+    [6, false, 0, 10, 'manual', first.id]);
   assert.equal(tv.messages.some((m) => m.type === 'reload'), false);
 
   remote.send('x'.repeat(5000));

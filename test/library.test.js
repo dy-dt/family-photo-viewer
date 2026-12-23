@@ -9,8 +9,8 @@ import { tempDir } from './helpers.js';
 
 const plain = (width = 40, height = 30) => sharp({ create: { width, height, channels: 3, background: '#888' } });
 
-async function open(t, photosDir, options = {}) {
-  const library = new Library({ photosDir, cacheDir: path.join(await tempDir(t), 'cache'), ...options });
+async function open(t, folder, options = {}) {
+  const library = new Library({ folders: [folder], cacheDir: path.join(await tempDir(t), 'cache'), ...options });
   await library.scan();
   return library;
 }
@@ -67,10 +67,11 @@ test('reads test photos upright, reports bad files and leaves the folder alone',
   assert.deepEqual(await listing(), before);
 });
 
-test('an empty folder gives an empty list, a missing one an error', async (t) => {
+test('an empty or missing folder gives an empty list', async (t) => {
   const dir = await tempDir(t);
   assert.deepEqual((await open(t, dir)).photos, []);
-  await assert.rejects(open(t, path.join(dir, 'nope')));
+  const missing = await open(t, path.join(dir, 'nope'));
+  assert.deepEqual([missing.photos.length, missing.skipped.length], [0, 1]);
 });
 
 test('a photo with a good header but damaged contents is dropped and stays dropped', async (t) => {

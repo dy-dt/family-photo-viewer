@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { parseArgs } from 'node:util';
 
 export const USAGE = `Usage: npm start -- [options]
-  --photos <dir>   Folder holding the photos (default: ./photos)
+  --photos <dir>   Use only this folder, ignoring the list from "npm run folders"
   --port <n>       Port to use (default: 8000)
   --host <ip>      Listen on only this one of the laptop's home-network addresses
   --data <dir>     Folder for the PIN, saved state and small copies (default: ./data)`;
@@ -27,7 +27,7 @@ export function parseOptions(argv, root) {
   }
   return {
     help: values.help ?? false,
-    photosDir: values.photos ? path.resolve(values.photos) : path.join(root, 'photos'),
+    photosDir: values.photos ? path.resolve(values.photos) : null,
     dataDir: values.data ? path.resolve(values.data) : path.join(root, 'data'),
     port,
     host: values.host ?? null,

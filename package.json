@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node server/index.js",
     "party": "systemd-inhibit --what=idle:sleep:handle-lid-switch --who=\"Family Photo Viewer\" --why=\"Showing photos on the TV\" node scripts/party.js",
+    "folders": "node scripts/folders.js",
     "test": "node --test",
     "test-photos": "node scripts/make-test-photos.js"
   },

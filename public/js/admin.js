@@ -3,6 +3,7 @@ import { connect } from './socket.js';
 import { photoUrl, setImage } from './shared.js';
 
 const NOT_SIGNED_IN = 4401;
+const PAGE_SIZES = [1, 2, 4, 6];
 const $ = (id) => document.getElementById(id);
 
 let state = null;
@@ -65,10 +66,20 @@ press('reload-tablet', () => ({ type: 'reload', role: 'remote' }));
 $('speed').addEventListener('input', () => drawSpeed(Number($('speed').value)));
 $('speed').addEventListener('change', () => server.send({ type: 'interval', seconds: Number($('speed').value) }));
 
+const chosenPerPage = () => PAGE_SIZES[Number($('per-page').value)];
+$('per-page').addEventListener('input', () => drawPerPage(chosenPerPage()));
+$('per-page').addEventListener('change', () => server.send({ type: 'perPage', count: chosenPerPage() }));
+
 // ---- Drawing ----
 
 function drawSpeed(seconds) {
   $('speed-text').textContent = `Each photo stays for ${seconds} seconds`;
+}
+
+function drawPerPage(count) {
+  const text = count === 1 ? '1 photo, as large as possible' : `${count} photos${count === 6 ? '' : ', larger'}`;
+  $('per-page-text').textContent = text;
+  $('per-page').setAttribute('aria-valuetext', text);
 }
 
 function setStatus(id, good, text) {
@@ -90,6 +101,10 @@ function drawState() {
   if (document.activeElement !== $('speed') || Number($('speed').value) === state.intervalSeconds) {
     $('speed').value = state.intervalSeconds;
     drawSpeed(state.intervalSeconds);
+  }
+  if (document.activeElement !== $('per-page') || chosenPerPage() === state.photosPerPage) {
+    $('per-page').value = PAGE_SIZES.indexOf(state.photosPerPage);
+    drawPerPage(state.photosPerPage);
   }
   setStatus('tv-status', connected.tv, connected.tv ? 'TV connected' : 'TV not connected');
   setStatus('tablet-status', connected.remote, connected.remote ? 'Tablet connected' : 'Tablet not connected');

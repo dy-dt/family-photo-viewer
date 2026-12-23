@@ -2,7 +2,7 @@
 import { connect } from './socket.js';
 import { goFullScreen, photoUrl, setImage } from './shared.js';
 
-const PER_PAGE = 6;
+const MAX_PER_PAGE = 6;
 const SWIPE_PX = 45; // less than this is a tap, even with a shaky hand
 const DOUBLE_PRESS_MS = 400; // many people double-click everything
 const OFFLINE_MESSAGE_MS = 3000;
@@ -18,6 +18,7 @@ const slideshowButton = $('#slideshow');
 let photos = null;
 let state = null;
 let page = 0;
+let perPage = MAX_PER_PAGE; // chosen by the host
 let guess = null; // { id, follow }: shown straight away while waiting for the server
 let guessTimer = 0;
 let offline = false;
@@ -25,7 +26,7 @@ let tvMissing = false;
 let offlineTimer = 0;
 let tvTimer = 0;
 
-const tiles = Array.from({ length: PER_PAGE }, () => {
+const tiles = Array.from({ length: MAX_PER_PAGE }, () => {
   const tile = document.createElement('button');
   tile.type = 'button';
   tile.className = 'tile';
@@ -40,12 +41,12 @@ const tiles = Array.from({ length: PER_PAGE }, () => {
 });
 
 const indexOf = (id) => photos.findIndex((p) => p.id === id);
-const lastPage = () => Math.max(0, Math.ceil(photos.length / PER_PAGE) - 1);
+const lastPage = () => Math.max(0, Math.ceil(photos.length / perPage) - 1);
 const currentId = () => guess?.id ?? state?.current?.id ?? null;
 
 function goToPhoto(id) {
   const index = indexOf(id);
-  if (index >= 0) page = Math.floor(index / PER_PAGE);
+  if (index >= 0) page = Math.floor(index / perPage);
 }
 
 // ---- Drawing ----
@@ -66,9 +67,11 @@ function draw() {
   if (!photos || !state) return;
 
   const now = currentId();
-  const first = page * PER_PAGE;
+  const first = page * perPage;
+  grid.dataset.count = perPage;
   tiles.forEach((tile, i) => {
-    const photo = photos[first + i];
+    tile.hidden = i >= perPage;
+    const photo = i < perPage ? photos[first + i] : undefined;
     const on = photo !== undefined && photo.id === now;
     tile.style.visibility = photo ? '' : 'hidden';
     tile.dataset.id = photo?.id ?? '';
@@ -90,8 +93,8 @@ function draw() {
 const preloaded = new Map();
 /** Have the pages either side ready, so changing page is instant. */
 function preload() {
-  const wanted = new Set([...photos.slice((page + 1) * PER_PAGE, (page + 2) * PER_PAGE),
-    ...photos.slice(Math.max(0, page - 1) * PER_PAGE, page * PER_PAGE)].map((p) => photoUrl(p, 'small')));
+  const wanted = new Set([...photos.slice((page + 1) * perPage, (page + 2) * perPage),
+    ...photos.slice(Math.max(0, page - 1) * perPage, page * perPage)].map((p) => photoUrl(p, 'small')));
   for (const url of preloaded.keys()) if (!wanted.has(url)) preloaded.delete(url);
   for (const url of wanted) {
     if (preloaded.has(url)) continue;
@@ -116,6 +119,15 @@ function setGuess(id, follow) {
   guess = { id, follow };
   if (follow) goToPhoto(id);
   guessTimer = setTimeout(() => { dropGuess(); draw(); }, ANSWER_MS);
+}
+
+/** Keep the photo on the TV in view if it was, or else the first photo of the page. */
+function setPerPage(count) {
+  if (count === perPage) return;
+  const showing = photos?.slice(page * perPage, (page + 1) * perPage) ?? [];
+  const keep = showing.find((p) => p.id === currentId()) ?? showing[0];
+  perPage = count;
+  if (keep) goToPhoto(keep.id);
 }
 
 function changePage(step) {
@@ -217,7 +229,7 @@ const server = connect('remote', {
     if (m.type === 'reload') location.reload();
     if (m.type === 'photos') {
       // Stay where they were, even if photos before this page were hidden or added.
-      const anchors = photos?.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((p) => p.id) ?? [];
+      const anchors = photos?.slice(page * perPage, (page + 1) * perPage).map((p) => p.id) ?? [];
       photos = m.photos;
       const anchor = anchors.find((id) => indexOf(id) >= 0);
       if (anchor) goToPhoto(anchor);
@@ -229,6 +241,7 @@ const server = connect('remote', {
       const first = state === null;
       const tvWas = state?.connected.tv;
       state = m;
+      setPerPage(m.photosPerPage);
       if (first && m.current) goToPhoto(m.current.id);
       if (guess && m.current?.id === guess.id) {
         clearTimeout(guessTimer);

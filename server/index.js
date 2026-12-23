@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseOptions, USAGE } from './config.js';
+import { foldersFile, readFolders } from './folders.js';
 import { findInterfaces } from './network.js';
 import { createApp } from './app.js';
 
@@ -25,11 +26,15 @@ if (options.help) {
   process.exit(0);
 }
 const { photosDir, dataDir, port, host } = options;
+const mainFolder = photosDir ?? path.join(ROOT, 'photos');
+const chosenFolders = () => (photosDir ? [photosDir] : readFolders(dataDir, mainFolder));
+let folders = chosenFolders();
 
-if (!fs.statSync(photosDir, { throwIfNoEntry: false })?.isDirectory()) {
-  fail(`The photo folder does not exist: ${photosDir}`,
+const isFolder = (folder) => fs.statSync(folder, { throwIfNoEntry: false })?.isDirectory();
+if (!folders.some(isFolder)) {
+  fail(`The photo folder does not exist: ${folders.join(', ')}`,
     'To fix it: create that folder and copy your photos into it,',
-    'or choose another with: npm start -- --photos /path/to/photos');
+    'or choose another folder or USB stick with: npm run folders');
 }
 if (host && host !== '127.0.0.1' && !findInterfaces().some((i) => i.address === host)) {
   fail(`${host} is not one of this laptop's home-network addresses.`,
@@ -38,16 +43,17 @@ if (host && host !== '127.0.0.1' && !findInterfaces().some((i) => i.address === 
 
 let app;
 try {
-  app = await createApp({ photosDir, dataDir, port, host });
+  app = await createApp({ folders, mainFolder, dataDir, port, host });
 } catch (error) {
-  fail(`Could not start: ${error.message}`, `To fix it: check that you can open ${photosDir} and ${dataDir}`);
+  fail(`Could not start: ${error.message}`, `To fix it: check that you can open ${folders.join(', ')} and ${dataDir}`);
 }
 
 const { photos, skipped } = app.library;
 const listSkipped = () => skipped.map((s) => `  ${JSON.stringify(s.name)}: ${s.reason}`);
 if (photos.length === 0) {
-  fail(`No photos were found in ${photosDir}`,
-    'To fix it: copy JPEG, PNG or WebP photos into that folder, then start again.',
+  fail(`No photos were found in ${folders.join(', ')}`,
+    'To fix it: copy JPEG, PNG or WebP photos into that folder, then start again,',
+    'or choose another folder or USB stick with: npm run folders',
     ...(skipped.length ? ['', 'Files that cannot be used:', ...listSkipped()] : []));
 }
 
@@ -76,7 +82,7 @@ if (app.addresses().length === 0) {
 }
 console.log(`\n  On this laptop: http://localhost:${port}/tv`);
 console.log(`\n  Admin PIN: ${app.pin}`);
-console.log(`  Photos:    ${photos.length} in ${photosDir}`);
+console.log(`  Photos:    ${photos.length} in ${folders.join(', ')}`);
 if (skipped.length) console.log(`\n  Skipped ${skipped.length}:\n${listSkipped().map((l) => `  ${l}`).join('\n')}`);
 console.log('\nPress Ctrl+C to stop.\n');
 
@@ -87,6 +93,18 @@ setInterval(async () => {
     printAddresses(added);
   }
 }, NETWORK_CHECK_MS);
+
+// Edits made by "npm run folders" on this laptop.
+async function checkFolders() {
+  const next = chosenFolders();
+  if (next.join('\n') !== folders.join('\n')) {
+    folders = next;
+    await app.setFolders(folders);
+    console.log(`\nPhoto folders changed. Now showing ${app.library.photos.length} photos from:`);
+    for (const folder of folders) console.log(`  ${folder}`);
+  }
+}
+if (!photosDir) fs.watchFile(foldersFile(dataDir), { interval: 1000 }, checkFolders);
 
 let stopping = false;
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {

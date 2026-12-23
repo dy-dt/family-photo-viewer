@@ -163,5 +163,20 @@ test('saves only when something worth keeping changes', () => {
   state.setSlideshow(true);
   assert.equal(saves.length, 0);
   state.show('b');
-  assert.deepEqual(saves.at(-1), { currentId: 'b', intervalSeconds: 10, hiddenIds: [] });
+  assert.deepEqual(saves.at(-1), { currentId: 'b', intervalSeconds: 10, photosPerPage: 6, hiddenIds: [] });
+});
+
+test('photos per page is limited, saved, and leaves the TV and slideshow alone', () => {
+  const { state, clock, saves } = make({ saved: { photosPerPage: 5 } });
+  assert.equal(state.photosPerPage, 6);
+  for (const bad of [0, 3, 7, '4', null]) assert.equal(state.setPhotosPerPage(bad), false);
+  state.displayed('a');
+  state.setSlideshow(true);
+  clock.advance(6000);
+  assert.equal(state.setPhotosPerPage(2), true);
+  assert.equal(saves.at(-1).photosPerPage, 2);
+  assert.deepEqual([state.currentId, state.mode], ['a', 'slideshow']);
+  clock.advance(4000);
+  assert.equal(state.currentId, 'b', 'the countdown was not restarted');
+  assert.equal(make({ saved: saves.at(-1) }).state.photosPerPage, 2);
 });

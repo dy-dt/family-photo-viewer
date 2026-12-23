@@ -3,6 +3,7 @@
 const DISPLAY_WAIT_MS = 5000;
 export const MIN_INTERVAL = 5;
 export const MAX_INTERVAL = 60;
+export const PAGE_SIZES = [1, 2, 4, 6]; // each fills the tablet evenly
 
 const realClock = { setTimeout, clearTimeout };
 
@@ -11,6 +12,7 @@ export class State {
   remoteLocked = false;
   currentId = null;
   intervalSeconds = 10;
+  photosPerPage = 6;
   hiddenIds = new Set();
   #photos = [];
   #displayedId = null; // what the TV last said it is showing
@@ -30,6 +32,7 @@ export class State {
       this.hiddenIds = new Set(saved.hiddenIds.filter((id) => typeof id === 'string'));
     }
     if (isInterval(saved?.intervalSeconds)) this.intervalSeconds = saved.intervalSeconds;
+    if (PAGE_SIZES.includes(saved?.photosPerPage)) this.photosPerPage = saved.photosPerPage;
     this.currentId = this.isVisible(saved?.currentId) ? saved.currentId : this.visible()[0]?.id ?? null;
     this.#saved = JSON.stringify(this.#persisted());
   }
@@ -93,6 +96,15 @@ export class State {
     return true;
   }
 
+  /** How many photos the tablet shows at once. Does not touch the TV or the slideshow's timing. */
+  setPhotosPerPage(count) {
+    if (!PAGE_SIZES.includes(count)) return false;
+    this.photosPerPage = count;
+    this.#saveIfChanged();
+    this.#onChange({ photosChanged: false });
+    return true;
+  }
+
   /** After a rescan, or when a photo turns out to be damaged. */
   setPhotos(photos) {
     const before = this.#photos;
@@ -123,12 +135,16 @@ export class State {
   #changed({ photosChanged = false } = {}) {
     if (this.#displayedId !== this.currentId) this.#displayedId = null;
     this.#startTimer();
+    this.#saveIfChanged();
+    this.#onChange({ photosChanged });
+  }
+
+  #saveIfChanged() {
     const text = JSON.stringify(this.#persisted());
     if (text !== this.#saved) {
       this.#saved = text;
       this.#save(this.#persisted());
     }
-    this.#onChange({ photosChanged });
   }
 
   #startTimer() {
@@ -146,6 +162,7 @@ export class State {
     return {
       currentId: this.currentId,
       intervalSeconds: this.intervalSeconds,
+      photosPerPage: this.photosPerPage,
       hiddenIds: [...this.hiddenIds],
     };
   }

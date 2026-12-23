@@ -55,8 +55,10 @@ export class Library {
   #scanning = null;
   #closed = false;
 
-  constructor({ photosDir, cacheDir, onBadPhoto = () => {} }) {
-    this.photosDir = photosDir;
+  /** The main folder's photos keep short IDs; others include their folder, so names can repeat. */
+  constructor({ folders, mainFolder = folders[0], cacheDir, onBadPhoto = () => {} }) {
+    this.folders = folders;
+    this.mainFolder = mainFolder;
     this.cacheDir = cacheDir;
     this.onBadPhoto = onBadPhoto;
   }
@@ -65,24 +67,40 @@ export class Library {
     return this.#byId.get(id);
   }
 
-  /** Re-read the folder. Throws only if the folder itself cannot be read. */
+  /** Re-read the folders. One that is unavailable, such as an unplugged USB stick, keeps its photos. */
   scan() {
     this.#scanning ??= this.#scan().finally(() => { this.#scanning = null; });
     return this.#scanning;
   }
 
+  /** Use a different list of folders. */
+  async setFolders(folders) {
+    await this.#scanning?.catch(() => {}); // it started with the old list
+    this.folders = folders;
+    await this.scan();
+  }
+
   async #scan() {
     const files = [];
     const skipped = [];
-    await this.#walk('', files, skipped);
-
     const photos = [];
+    for (const folder of this.folders) {
+      const found = [];
+      try {
+        await this.#walk(folder, '', found, skipped);
+        files.push(...found);
+      } catch {
+        skipped.push({ name: folder, reason: 'This folder is not available. If it is on a USB stick, plug it in.' });
+        photos.push(...this.photos.filter((p) => p.folder === folder));
+      }
+    }
+
     const worker = async () => {
       for (let file = files.pop(); file !== undefined; file = files.pop()) {
         try {
           photos.push(await this.#inspect(file));
         } catch (error) {
-          skipped.push({ name: file, reason: error.friendly ?? 'Damaged or unreadable.' });
+          skipped.push({ name: this.#label(file), reason: error.friendly ?? 'Damaged or unreadable.' });
         }
       }
     };
@@ -92,31 +110,36 @@ export class Library {
     this.#setPhotos(photos.sort(comparePhotos));
   }
 
-  async #walk(folder, files, skipped) {
-    const entries = await fs.readdir(path.join(this.photosDir, folder), { withFileTypes: true });
+  #label({ folder, relative }) {
+    return folder === this.mainFolder ? relative : path.join(path.basename(folder), relative);
+  }
+
+  async #walk(folder, inside, files, skipped) {
+    const entries = await fs.readdir(path.join(folder, inside), { withFileTypes: true });
     for (const entry of entries) {
       if (entry.name.startsWith('.')) continue;
-      const relative = path.join(folder, entry.name);
+      const relative = path.join(inside, entry.name);
+      const name = this.#label({ folder, relative });
       if (entry.isDirectory()) {
         try {
-          await this.#walk(relative, files, skipped);
+          await this.#walk(folder, relative, files, skipped);
         } catch {
-          skipped.push({ name: relative, reason: 'This folder could not be read.' });
+          skipped.push({ name, reason: 'This folder could not be read.' });
         }
       } else if (entry.isSymbolicLink()) {
-        skipped.push({ name: relative, reason: 'Shortcuts (symbolic links) are not followed.' });
+        skipped.push({ name, reason: 'Shortcuts (symbolic links) are not followed.' });
       } else if (entry.isFile() && EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
-        files.push(relative);
+        files.push({ folder, relative });
       } else {
-        skipped.push({ name: relative, reason: skipReason(entry.name) });
+        skipped.push({ name, reason: skipReason(entry.name) });
       }
     }
   }
 
-  async #inspect(relative) {
-    const file = path.join(this.photosDir, relative);
+  async #inspect({ folder, relative }) {
+    const file = path.join(folder, relative);
     const stat = await fs.stat(file);
-    const id = sha(relative).slice(0, 20);
+    const id = sha(folder === this.mainFolder ? relative : `${folder}\0${relative}`).slice(0, 20);
     const key = `${id}-${Math.floor(stat.mtimeMs)}-${stat.size}`;
 
     const undecodable = this.#undecodable.get(key);
@@ -132,6 +155,8 @@ export class Library {
       id,
       key,
       version: sha(key).slice(0, 10),
+      folder,
+      name: this.#label({ folder, relative }),
       relative,
       file,
       type,
@@ -222,7 +247,7 @@ export class Library {
     const reason = 'Damaged: the picture could not be read.';
     this.#undecodable.set(photo.key, reason);
     if (this.#byId.get(photo.id)?.key !== photo.key) return;
-    this.skipped = [...this.skipped, { name: photo.relative, reason }];
+    this.skipped = [...this.skipped, { name: photo.name, reason }];
     this.#setPhotos(this.photos.filter((p) => p !== photo));
     this.onBadPhoto(photo);
   }
