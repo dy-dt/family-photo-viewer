@@ -2,6 +2,7 @@
   "name": "family-photo-viewer",
   "version": "1.0.0",
   "description": "Relatives tap photos on a tablet to show them on the TV.",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {
