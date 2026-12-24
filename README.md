@@ -1,5 +1,10 @@
 # Family Photo Viewer
 
+Many of us look forward to sharing our photos with family on the TV during holidays; however, many relatives often struggle to interact with the technology in an efficient manner.
+Therefore, I built this project, an application which displays photos to your TV, selected from a tablet with a very, very easy GUI; don't worry, you can have all the bells and whistles on an admin panel on your phone.
+All you need is a device to run the server and serve photos, a tablet (or phone) for the relatives to tap away at, and a phone for your admin panel.
+The easy GUI is designed to be entirely self-explanatory, religiously displays what's going on, limits features to prevent errors, and never does anything without the user asking (aside from admin control) so no one gets confused and thinks the technology is alive.
+
 Relatives tap a photo on a tablet and it appears on the TV. You run it from a laptop on your home Wi-Fi, and it needs no internet connection.
 
 Nothing on the TV changes unless someone presses something.
